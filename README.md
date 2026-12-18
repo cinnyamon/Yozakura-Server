@@ -7,12 +7,16 @@ serves the character roster and chat history, and bridges to a local model
 ## Install
 
 ```sh
+git clone https://github.com/cinnyamon/Yozakura-Server.git
+cd Yozakura-Server
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Point the app at `http://<this-pc>:8000`. The model server defaults to
+Then point the app at this PC's LAN IP, e.g. `http://192.168.1.142:8000`.
+Not `localhost`: the app runs on your phone, so it needs the PC's address on
+the network. The model server defaults to
 `http://localhost:8080/v1` (llama.cpp); point it elsewhere with
 `settings.json`:
 
