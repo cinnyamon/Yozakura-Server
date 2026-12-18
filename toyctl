@@ -1,0 +1,42 @@
+#!/bin/bash
+# toyctl — control the BLE toy by advertising command packets.
+#
+# The toy is a passive BLE receiver: it scans for advertisements whose
+# manufacturer data matches its identity prefix (ff00 6db643ce97fe427c)
+# and executes the 3-byte command at the end. Protocol values captured
+# from the official app (OEM platform: MuSe/Galaku/Leten-style toys).
+#
+# The command only needs to be received once, so we do NOT advertise
+# forever: `-t 3` tells the Bluetooth controller to stop advertising
+# after 3 seconds (it fires several advertising events in that window,
+# so delivery is reliable, then the instance removes itself).
+#
+# Whole-device commands:
+#   speed1 = P1, speed2 = P2, speed3 = P3   (fixed intensity patterns)
+#   pattern4..pattern9 (aliases p4..p9)    (the six extra app patterns)
+#   off = stop
+set -eu
+
+PREFIX=0201010effff006db643ce97fe427c
+SUFFIX=03038fae
+ADV_INSTANCE=2
+ADV_TIMEOUT=3   # seconds of advertising per command; controller self-removes after
+
+case "${1:-}" in
+  speed1)   CMD=e49c6c ;;
+  speed2)   CMD=e7075e ;;
+  speed3)   CMD=e68e4f ;;
+  off)      CMD=e5157d ;;
+  pattern4|p4) CMD=e1313b ;;
+  pattern5|p5) CMD=e0b82a ;;
+  pattern6|p6) CMD=e32318 ;;
+  pattern7|p7) CMD=e2aa09 ;;
+  pattern8|p8) CMD=ed5df1 ;;
+  pattern9|p9) CMD=ecd4e0 ;;
+  *) echo "unknown action: ${1:-} (use: speed1 speed2 speed3 off pattern4..pattern9)" >&2; exit 1 ;;
+esac
+
+DATA="${PREFIX}${CMD}${SUFFIX}"
+
+btmgmt rm-adv "$ADV_INSTANCE" >/dev/null 2>&1 || true
+btmgmt add-adv -d "$DATA" -c -t "$ADV_TIMEOUT" "$ADV_INSTANCE"
