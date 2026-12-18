@@ -21,8 +21,6 @@ the network.
 Check what your PC's ip address is on your network:
 
 - Linux: `ip a` or `hostname -I`
-- Windows: `ipconfig` (IPv4 Address)
-- macOS: `ipconfig getifaddr en0`
 
 The model server defaults to
 `http://localhost:8080/v1` (llama.cpp); point it elsewhere with
